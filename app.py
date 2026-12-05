@@ -83,7 +83,8 @@ if st.button("🚀 إنشاء التقرير الآن", use_container_width=True
 
                 if input_method == "كتابة ملاحظات نصية":
                     response = client.models.generate_content(
-                     gemini-3.5-flash-lite
+                                         model="gemini-3.5-flash-lite",
+
                         contents=[system_instruction, f"الملاحظات الخام:\n{notes_text}"]
                     )
                 else:
