@@ -10,7 +10,7 @@ st.set_page_config(page_title="نظام التقارير الذكي", page_icon=
 st.markdown("""
 <style>
     .stApp { direction: rtl; text-align: right; }
-    .stTextArea textarea, .stTextInput input { direction: rtl; text-align: right; }
+    .stTextArea textarea, .stTextInput input, .stNumberInput input { direction: rtl; text-align: right; }
 </style>
 """, unsafe_allow_html=True)
 
@@ -23,7 +23,7 @@ if not api_key:
     st.error("⚠️ لم يتم ضبط مفتاح API في إعدادات السيرفر (Secrets). يرجى إضافته أولاً.")
     st.stop()
 
-col1, col2 = st.columns(2)
+col1, col2, col3 = st.columns(3)
 with col1:
     report_type = st.selectbox("نوع التقرير:", [
         "تقرير إنجاز عمل يومي / أسبوعي",
@@ -37,6 +37,8 @@ with col2:
         "مختصر ومباشر (نقاط تنفيذية)",
         "تفصيلي وشامل"
     ])
+with col3:
+    num_lines = st.number_input("عدد الأسطر التقريبي:", min_value=5, max_value=100, value=15, step=5)
 
 input_method = st.radio("طريقة إدخال البيانات:", ["كتابة ملاحظات نصية", "رفع تسجيل صوتي (MP3, WAV, M4A)"])
 
@@ -72,6 +74,7 @@ if st.button("🚀 إنشاء التقرير الآن", use_container_width=True
                 system_instruction = f"""
                 أنت خبير في كتابة التقارير الإدارية والمهنية باللغة العربية الفصحى.
                 المطلوب: تحويل المدخلات (سواء كانت نصاً أو صوتاً) إلى ({report_type}) بأسلوب ({tone}).
+                الطول المطلوب: اجعل التقرير في حدود ({num_lines}) سطراً تقريباً (التزم بهذا الطول قدر الإمكان).
                 يجب أن يتضمن التقرير الهيكل التالي بوضوح:
                 1. عنوان التقرير وتاريخه (اترك فراغاً للتاريخ).
                 2. الملخص التنفيذي.
@@ -83,8 +86,7 @@ if st.button("🚀 إنشاء التقرير الآن", use_container_width=True
 
                 if input_method == "كتابة ملاحظات نصية":
                     response = client.models.generate_content(
-                                         model="gemini-3.5-flash-lite",
-
+                        model="gemini-3.5-flash-lite",
                         contents=[system_instruction, f"الملاحظات الخام:\n{notes_text}"]
                     )
                 else:
@@ -94,7 +96,7 @@ if st.button("🚀 إنشاء التقرير الآن", use_container_width=True
                     
                     uploaded_audio = client.files.upload(file=tmp_path)
                     response = client.models.generate_content(
-                       model="gemini-3.5-flash-lite",
+                        model="gemini-3.5-flash-lite",
                         contents=[system_instruction, uploaded_audio, "استمع للتسجيل الصوتي بدقة وحوله إلى التقرير المطلوب."]
                     )
                     os.remove(tmp_path)
