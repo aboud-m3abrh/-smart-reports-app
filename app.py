@@ -93,7 +93,7 @@ if st.button("🚀 إنشاء التقرير الآن", use_container_width=True
                     
                     uploaded_audio = client.files.upload(file=tmp_path)
                     response = client.models.generate_content(
-                        model="gemini-2.5-flash",
+                       model="gemini-3.5-flash-lite",
                         contents=[system_instruction, uploaded_audio, "استمع للتسجيل الصوتي بدقة وحوله إلى التقرير المطلوب."]
                     )
                     os.remove(tmp_path)
